@@ -1,0 +1,46 @@
+<html>
+<head>
+    <title>HLS Multi Quality Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+
+<body>
+<div style="text-align:center">
+    <h1>HLS VOD Streaming</h1>
+
+    <video id="video" controls height="500" muted autoplay></video>
+</div>
+
+<script>
+window.onload = function () {
+    var video = document.getElementById("video");
+
+    // 강제 720p
+    var url = "http://localhost:8080/hls/720p/streaming.m3u8";
+    
+
+    if (Hls.isSupported()) {
+        var hls = new Hls({debug: true});
+        hls.loadSource(url);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MEDIA_ATTACHED, function () {
+            // 소리 없이 재생(muted + autoplay)
+            // 음소거 된 영상만 자동 재생
+            video.muted = true;
+            video.play();
+        });
+
+    // hls.js가 지원되지 않는 브라우저(특히 iPhone Safari)에서는
+    // 브라우저 자체에 HLS 재생 기능이 있으므로 hls.js 대신 <video src="m3u8"> 방식으로 직접 재생해야 한다.
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = url;
+        video.addEventListener("canplay", function() {
+            video.muted = true;
+            video.play();    // Safari는 이 타이밍에서만 재생됨
+        });
+    }
+}
+</script>
+</body>
+</html>
