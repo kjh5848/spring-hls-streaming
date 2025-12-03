@@ -35,3 +35,9 @@ out/
 
 ### VS Code ###
 .vscode/
+
+## hls 관련 파일 제외 ##
+upload/
+*.mp4
+*.ts
+*.m3u8

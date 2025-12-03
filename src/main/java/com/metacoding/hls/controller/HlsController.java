@@ -1,4 +1,4 @@
-package com.metacoding.hls;
+package com.metacoding.hls.controller;
 
 import java.io.IOException;
 
@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.metacoding.hls.service.HlsService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,20 +60,20 @@ public class HlsController {
         hlsService.convertToHls(savedName);
 
         // 3) 클라이언트에게 HLS 변환 완료 메시지 반환
-        return ResponseEntity.ok("HLS 변환 완료: " + savedName);
+        return ResponseEntity.ok("HLS 변환 완료: " + file.getOriginalFilename() + "->" + savedName);
     }
 
     /**
      * m3u8 파일 제공
      * - HLS.js는 m3u8 파일을 먼저 요청하고, 그 안에 있는 ts 세그먼트 파일을 자동으로 계속 요청함.
-     * - 예: /hls/720/streaming.m3u8
+     * - 예: /hls/720/video.m3u8
      */
     @GetMapping("/hls/{quality}/{fileName}.m3u8")
     public ResponseEntity<Resource> getHlsPlaylist(
             @PathVariable String quality,
             @PathVariable String fileName) throws IOException {
 
-        // 예: upload/hls/720p/streaming.m3u8
+        // 예: upload/hls/720p/video.m3u8
         Resource resource = hlsService.loadHlsFile(quality, fileName + ".m3u8");
 
         HttpHeaders headers = new HttpHeaders();
@@ -88,9 +90,9 @@ public class HlsController {
      * - HLS 플레이어는 이 ts 파일들을 자동으로 순차적 다운로드하여 영상 재생을 완성한다.
      *
      * 예:
-     * /hls/720/streaming0.ts
-     * /hls/720/streaming1.ts
-     * /hls/720/streaming2.ts
+     * /hls/720/video0.ts
+     * /hls/720/video1.ts
+     * /hls/720/video2.ts
      */
     @GetMapping("/hls/{quality}/{tsSegment}.ts")
     public ResponseEntity<Resource> getHlsTs(
